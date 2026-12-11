@@ -63,7 +63,7 @@ MintMemo verifies critical claims directly against Solana mainnet JSON-RPC: getA
 ### URLs (replace placeholders before submitting)
 
 ```text
-Live demo: <VERCEL_DEMO_URL_PLACEHOLDER>
+Live demo: https://mintmemo-solana-agent.vercel.app
 GitHub repo: https://github.com/jokojr41-cmyk/mintmemo-solana-agent
 Demo video (YouTube/Loom, max 3 minutes): <VIDEO_URL_PLACEHOLDER>
 ```
