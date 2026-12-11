@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: mintmemo
+    runtime: node
+    plan: free
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_PLAN
+        value: pro
+      - key: SOLANA_RPC_URL
+        value: https://api.mainnet-beta.solana.com

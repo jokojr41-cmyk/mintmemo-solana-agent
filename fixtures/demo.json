@@ -1,0 +1,82 @@
+{
+ "_warning": "SYNTHETIC FIXTURE DATA for offline demo/tests only. Not a real token, not live market data.",
+ "coingecko": {
+  "endpoints": {
+   "info": "FIXTURE /onchain/networks/solana/tokens/{address}/info",
+   "token": "FIXTURE /onchain/networks/solana/tokens/{address}?include=top_pools",
+   "topHolders": "FIXTURE /onchain/networks/solana/tokens/{address}/top_holders"
+  },
+  "info": {
+   "developerHoldingPct": "12.4",
+   "freezeAuthority": "no",
+   "gtScore": 38.5,
+   "gtVerified": false,
+   "holders": {
+    "count": 842,
+    "distribution": {
+     "11_20": "9.8",
+     "21_40": "8.1",
+     "rest": "40.9",
+     "top_10": "41.2"
+    }
+   },
+   "isHoneypot": "unknown",
+   "mintAuthority": "yes"
+  },
+  "pools": [
+   {
+    "address": "FixturePool1111111111111111111111111111111",
+    "createdAt": "2026-12-08T00:00:00Z",
+    "dex": "fixture-dex",
+    "name": "FIXTURE / SOL",
+    "reserveUsd": "8400",
+    "tx24h": {
+     "buys": 210,
+     "sells": 340
+    },
+    "volume24hUsd": "96000"
+   }
+  ],
+  "token": {
+   "decimals": 6,
+   "fdvUsd": "420000",
+   "marketCapUsd": "310000",
+   "name": "Fixture Token (synthetic)",
+   "priceUsd": "0.00042",
+   "symbol": "FIXTURE",
+   "totalReserveUsd": "8400",
+   "volume24hUsd": "96000"
+  },
+  "topHolders": [
+   {
+    "rank": 1,
+    "address": "FixturePoolVault11111111111111111111111111",
+    "label": "Fixture pool vault (synthetic)",
+    "percentage": "31.5",
+    "valueUsd": "132300"
+   },
+   {
+    "rank": 2,
+    "address": "FixtureDevWallet111111111111111111111111111",
+    "label": "Fixture developer wallet (synthetic)",
+    "percentage": "12.4",
+    "valueUsd": "52080"
+   },
+   {
+    "rank": 3,
+    "address": "FixtureHolder33333333333333333333333333333",
+    "label": null,
+    "percentage": "4.1",
+    "valueUsd": "17220"
+   }
+  ]
+ },
+ "mint": "11111111111111111111111111111111",
+ "solana": {
+  "decimals": 6,
+  "freezeAuthority": null,
+  "largestAccountPct": 31.5,
+  "mintAuthority": "FixtureAuthority11111111111111111111111111",
+  "supplyUi": "1000000000"
+ }
+}

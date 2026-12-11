@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MintMemo — Solana Token Due-Diligence Agent</title>
+<style>
+  :root{--bg:#0b0f14;--card:#121922;--line:#223041;--text:#e8eef4;--muted:#93a5b5;
+    --flag:#ff6b6b;--watch:#ffb454;--pass:#3ddc97;--unknown:#8b9bab;--accent:#14f195;--violet:#9945ff}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:30px;margin:0 0 4px} h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .banner{display:none;border:2px solid var(--watch);background:#2a1f0d;color:#ffd9a0;
+    border-radius:12px;padding:12px 16px;margin:0 0 18px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:260px;background:#0d141d;border:1px solid var(--line);
+    color:var(--text);border-radius:10px;padding:12px;font:14px ui-monospace,monospace}
+  select,button{background:#0d141d;border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:12px 14px;font-size:15px}
+  button{background:linear-gradient(90deg,var(--violet),#14a3f1);border:0;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  .posture{font-size:19px;font-weight:700;margin:0 0 6px}
+  .counts{color:var(--muted);margin:0}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .sev{font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.04em;white-space:nowrap}
+  .flag{color:var(--flag)} .watch{color:var(--watch)} .pass{color:var(--pass)} .unknown{color:var(--unknown)}
+  .ev{font:12.5px ui-monospace,monospace;color:var(--muted)}
+  h2{font-size:19px;margin:4px 0 10px} h3{font-size:15px;margin:14px 0 6px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em}
+  ul{margin:0;padding-left:18px} li{margin:4px 0}
+  .trace li{font-size:14px} .fail{color:var(--flag)} .ok{color:var(--pass)}
+  .muted{color:var(--muted);font-size:13.5px}
+  .err{color:var(--flag);font-weight:600}
+  code{font-family:ui-monospace,monospace;font-size:13px}
+  .tablewrap{overflow-x:auto} .basis{color:var(--muted);font-size:12.5px}
+  .meter{height:10px;background:#0d141d;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--accent))}
+  label{font-size:13px;color:var(--muted);display:block;margin:0 0 4px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .ghost{background:#0d141d;border:1px solid var(--line)}
+  @media(max-width:640px){h1{font-size:25px}input[type=text]{min-width:100%}select,button{flex:1}}
+  @media print{body{background:#fff;color:#111}.card{border-color:#bbb;background:#fff}button,select{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Mint<span>Memo</span></h1>
+  <p class="sub">Read-only Solana token due-diligence agent. Paste a mint; the agent gathers
+  CoinGecko market/security/holder data, verifies it against Solana RPC, and returns an
+  evidence memo — facts, inferences, and unknowns separated. No wallet, no signing,
+  no buy/sell recommendations.</p>
+
+  <div class="banner" id="fixtureBanner">⚠ FIXTURE MODE — synthetic demo data, NOT a real token
+  and NOT live market data. Switch to Live mode (requires server-side CoinGecko API key) for real analysis.</div>
+
+  <div class="card">
+    <form id="f">
+      <div style="flex:1;min-width:260px"><label for="mint">Solana mint address</label>
+      <input type="text" id="mint" placeholder="Paste mint address (base58)" autocomplete="off" spellcheck="false" aria-describedby="health"></div>
+      <div><label for="mode">Data mode</label>
+      <select id="mode">
+        <option value="fixture">Fixture (synthetic demo)</option>
+        <option value="live">Live (CoinGecko + Solana RPC)</option>
+      </select></div>
+      <div><label aria-hidden="true">&nbsp;</label><button id="go" type="submit">Run agent</button></div>
+    </form>
+    <div class="actions"><button type="button" class="ghost" id="sample">Load synthetic fixture sample</button></div>
+    <p class="muted" id="health"></p>
+    <p class="err" id="error" role="alert"></p>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <p class="muted">Market, pool, holder and security data by
+  <a href="https://www.coingecko.com/en/api" style="color:var(--accent)">CoinGecko API</a>.
+  On-chain verification via Solana JSON-RPC. Research only — not financial advice.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch('/api/health').then(r=>r.json()).then(h=>{
+  $('health').textContent = h.liveModeConfigured
+    ? `Live mode configured (CoinGecko plan: ${h.coingeckoPlan}). Guards: ${h.guards}.`
+    : 'Live mode not configured on server (no COINGECKO_API_KEY) — fixture mode only.';
+  if (h.liveModeConfigured) $('mode').value = 'live';
+}).catch(()=>{});
+$('sample').addEventListener('click', () => {
+  $('mint').value = '11111111111111111111111111111111';
+  $('mode').value = 'fixture';
+  $('f').requestSubmit();
+});
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('error').textContent = ''; $('out').innerHTML = '';
+  $('go').disabled = true; $('go').textContent = 'Agent working…';
+  try {
+    const mode = $('mode').value;
+    const mint = $('mint').value.trim() || (mode === 'fixture' ? '11111111111111111111111111111111' : '');
+    if (!mint) throw new Error('Paste a Solana mint address first (or load the synthetic fixture sample).');
+    const r = await fetch(`/api/analyze?mode=${mode}&mint=${encodeURIComponent(mint)}`);
+    const m = await r.json();
+    if (!r.ok) throw new Error(m.error || `HTTP ${r.status}`);
+    render(m);
+  } catch (err) { $('error').textContent = err.message; }
+  $('go').disabled = false; $('go').textContent = 'Run agent';
+});
+
+function render(m) {
+  $('fixtureBanner').style.display = m.fixture ? 'block' : 'none';
+  const evByKind = k => m.evidence.filter(e => e.kind === k);
+  const evList = list => list.length
+    ? '<ul>' + list.map(e => `<li><span class="ev">${e.id}</span> ${esc(e.label)}` +
+        (e.value !== null && e.value !== undefined ? `: <b>${esc(e.value)}</b>` : '') +
+        ` <span class="ev">— ${esc(e.source)}${e.endpoint ? ' · ' + esc(e.endpoint) : ''} · ${esc(e.observedAt)}</span></li>`).join('') + '</ul>'
+    : '<p class="muted">None.</p>';
+  window.__memo = m;
+  $('out').innerHTML = `
+  <div class="card">
+    <p class="posture">${esc(m.token.name ?? 'Unknown token')} ${m.token.symbol ? '(' + esc(m.token.symbol) + ')' : ''} — ${esc(m.posture)}</p>
+    <p>${esc(m.postureText)}</p>
+    ${m.fixtureWarning ? `<p class="err">${esc(m.fixtureWarning)}</p>` : ''}
+    <p class="counts">Mint <code>${esc(m.mint)}</code> · mode <b>${esc(m.mode)}</b>${m.cache ? ' · cache ' + esc(m.cache) : ''}${m.solanaSlot ? ' · Solana slot ' + esc(m.solanaSlot) : ''} ·
+      flags ${m.counts.flag} · watch ${m.counts.watch} · pass ${m.counts.pass} · unknown ${m.counts.unknown}
+      ${m.token.priceUsd !== null ? ' · price $' + esc(m.token.priceUsd) : ''}</p>
+    <p class="counts">Evidence coverage: ${m.coverage.known}/${m.coverage.total} checks completed (${m.coverage.percent}%). Coverage is not a safety score.</p>
+    <div class="meter" role="img" aria-label="Evidence coverage ${m.coverage.percent} percent"><i style="width:${m.coverage.percent}%"></i></div>
+    <div class="actions">
+      <button type="button" class="ghost" onclick="downloadMemo('json')">Download memo JSON</button>
+      <button type="button" class="ghost" onclick="downloadMemo('md')">Download memo Markdown</button>
+    </div>
+  </div>
+  <div class="card"><h2>Top findings (ranked)</h2>
+    ${m.topFindings.length ? '<ul>' + m.topFindings.map(f => `<li><span class="sev ${f.severity}">${f.severity}</span> <b>${esc(f.title)}</b> — ${esc(f.detail)} <span class="ev">${f.evidenceIds.join(' ')}</span></li>`).join('') + '</ul>' : '<p class="muted">No flags, watches, or unknowns in the checked set.</p>'}
+    <h3>Agent decisions</h3>
+    <ul>${(m.agentDecisions||[]).map(d => `<li>${esc(d)}</li>`).join('')}</ul>
+    <h3>Agent's next investigations</h3>
+    <ol>${m.nextInvestigations.map(n => `<li><b>P${n.priority}</b> ${esc(n.action)} <span class="muted">— ${esc(n.reason)}</span></li>`).join('')}</ol>
+  </div>
+  <div class="card"><h2>Risk checks</h2>
+    <div class="tablewrap"><table><tr><th>Severity</th><th>Check</th><th>Finding</th><th>Evidence</th></tr>
+    ${m.checks.map(c => `<tr><td class="sev ${c.severity}">${c.severity}</td><td>${esc(c.title)}</td>
+      <td>${esc(c.detail)}${c.basis ? `<div class="basis">Basis: ${esc(c.basis)}</div>` : ''}</td><td class="ev">${c.evidenceIds.join(' ')}</td></tr>`).join('')}
+    </table></div></div>
+  ${m.topHolders && m.topHolders.length ? `<div class="card"><h2>Top holders (CoinGecko Analyst+)</h2>
+    <div class="tablewrap"><table><tr><th>Rank</th><th>Address</th><th>Label</th><th>% supply</th></tr>
+    ${m.topHolders.map(h => `<tr><td>${esc(h.rank ?? '—')}</td><td><code>${esc(h.address ?? '—')}</code></td><td>${esc(h.label ?? 'unlabelled')}</td><td>${h.percentage !== null ? esc(h.percentage) + '%' : '—'}</td></tr>`).join('')}
+    </table></div></div>` : ''}
+  <div class="card"><h2>Evidence ledger</h2>
+    <h3>Facts</h3>${evList(evByKind('fact'))}
+    <h3>Inferences</h3>${evList(evByKind('inference'))}
+    <h3>Unknowns</h3>${evList(evByKind('unknown'))}
+  </div>
+  <div class="card"><h2>Agent workflow trace</h2>
+    <ul class="trace">${m.trace.map(t => `<li><span class="${t.status === 'ok' ? 'ok' : 'fail'}">${t.status === 'ok' ? '✓' : '✗'}</span>
+      ${esc(t.step)} <span class="ev">— ${esc(t.source)} · ${t.ms}ms${t.error ? ' · ' + esc(t.error) : ''}</span></li>`).join('')}</ul>
+    <p class="muted">${esc(m.disclaimer)} Generated ${esc(m.generatedAt)}.</p>
+  </div>`;
+}
+function downloadMemo(kind) {
+  const m = window.__memo; if (!m) return;
+  let text, name, type;
+  if (kind === 'json') { text = JSON.stringify(m, null, 2); name = 'mintmemo.json'; type = 'application/json'; }
+  else {
+    text = `# MintMemo — ${m.token.name ?? 'Unknown'} (${m.mode})\n\nMint: ${m.mint}\nPosture: ${m.posture} — ${m.postureText}\nCoverage: ${m.coverage.known}/${m.coverage.total}\n\n## Top findings\n` +
+      m.topFindings.map(f => `- [${f.severity}] ${f.title}: ${f.detail} (${f.evidenceIds.join(' ')})`).join('\n') +
+      `\n\n## Next investigations\n` + m.nextInvestigations.map(n => `- P${n.priority} ${n.action} — ${n.reason}`).join('\n') +
+      `\n\n${m.disclaimer}\nGenerated ${m.generatedAt}. Data by CoinGecko API; on-chain verification via Solana JSON-RPC.`;
+    name = 'mintmemo.md'; type = 'text/markdown';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>

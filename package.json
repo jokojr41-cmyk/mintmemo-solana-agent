@@ -1,0 +1,1 @@
+{"description":"MintMemo — read-only Solana token due-diligence agent (CoinGecko Onchain + Solana RPC). Superteam Long Tail, AI Agents track.","engines":{"node":">=20"},"name":"mintmemo","private":true,"scripts":{"start":"node src/server.js","test":"node --test 'test/*.test.js'"},"type":"module","version":"0.1.0"}
