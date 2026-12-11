@@ -220,8 +220,8 @@ was received from CoinGecko; no `x-ratelimit-*` headers were present.
    latency fell from ~6.5–7.2s to ~0.8–1.5s. Alternative free RPCs tested
    were blocked or paid-plan gated, so no questionable endpoint was adopted.
 8. Server loads local `.env` (host env vars win, values never logged) and
-   accepts HEAD for hosting health checks. `render.yaml` added with the API
-   key as `sync:false` secret; nothing published yet.
+   accepts HEAD for hosting health checks. `render.yaml` was added as an
+   optional route, then superseded as the primary deployment path below.
 
 Thresholds were not loosened to flatter established tokens. Calibration was
 semantic, with before/after examples above; numeric cutoffs remain documented
@@ -240,6 +240,29 @@ per check.
   Selenium/wkhtmltoimage/cutycapt in this environment. Shot list is in
   `SUBMISSION_PACKAGE.md`; images must be captured from live mode and checked
   for secret visibility before README submission.
+
+## Vercel Hobby adaptation (2026-12-11)
+
+Render asked the user for a credit card, so it was rejected under the
+free-only rule. MintMemo was adapted for Vercel Hobby without changing the
+agent logic:
+
+- Shared `src/handler.js` now owns analyze/health behavior, security
+  headers, client-IP extraction, method guards, rate limiting, caching and
+  concurrency caps for both the local Node server and Vercel Functions.
+- `api/health.js` and `api/analyze.js` expose the same endpoints as
+  serverless functions; `public/index.html` remains the static `/` output.
+- `vercel.json` selects no framework, `public` output, `npm test` build
+  gate, CSP/security headers, 30s analyze duration, and explicit inclusion
+  of `fixtures/demo.json` so labelled fixture mode works serverlessly.
+- `.vercelignore` excludes `.env`, `.git`, `node_modules`, and `.vercel`.
+  The CoinGecko key remains a server-side Vercel environment variable only.
+- Honest serverless limit: rate-limit/cache/concurrency maps are in-memory
+  per warm function instance, not global across instances/regions.
+- Verification after adaptation: `npm test` **20/20 pass**, including five
+  serverless-handler tests (health/no-secret, invalid mint, labelled
+  fixture, 405 method guard, HEAD with no body). Local Node and direct
+  handler smoke checks are recorded in the handoff for this change.
 
 ## Judge-simulation scores after live proof (honest, not guaranteed)
 
@@ -260,14 +283,17 @@ without user approval.
 
 ## Remaining blockers / next actions
 
-1. User approval to publish public GitHub repo (suggested
-   `jokojr41-cmyk/mintmemo-solana-agent`).
-2. User approval + dashboard action to deploy Render free demo and enter the
-   CoinGecko key as host secret; then fresh public smoke test.
+1. Push the Vercel-ready commit to the already-public GitHub repo
+   `jokojr41-cmyk/mintmemo-solana-agent` (not pushed in the adaptation step).
+2. User dashboard action: import the repo into Vercel Hobby, keep Framework
+   Preset **Other**, add `COINGECKO_API_KEY` + `COINGECKO_PLAN=pro`
+   environment variables, deploy without a credit card, then run a fresh
+   public smoke test. Do not use Render unless its card requirement is gone
+   and the user explicitly approves it.
 3. Capture 4 live screenshots into `docs/screenshots/`, reference in README,
    visually verify no secret visible.
 4. Record/upload ≤3-minute YouTube/Loom video from the script in
    `SUBMISSION_PACKAGE.md`.
-5. Replace demo/repo/video placeholders, final pre-submit report, then Joko
+5. Replace Vercel demo/video placeholders (repo URL is final), final pre-submit report, then Joko
    Jr submits personally before **2026-12-16 06:59 WIB**. X stays blank if
    optional; stop if X posting becomes mandatory.

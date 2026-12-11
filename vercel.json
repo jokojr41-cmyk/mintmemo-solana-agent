@@ -1,0 +1,43 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "buildCommand": "npm test",
+    "framework": null,
+    "functions": {
+        "api/analyze.js": {
+            "includeFiles": "fixtures/demo.json",
+            "maxDuration": 30
+        },
+        "api/health.js": {
+            "maxDuration": 10
+        }
+    },
+    "headers": [
+        {
+            "headers": [
+                {
+                    "key": "Content-Security-Policy",
+                    "value": "default-src 'self' blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"
+                },
+                {
+                    "key": "X-Content-Type-Options",
+                    "value": "nosniff"
+                },
+                {
+                    "key": "Referrer-Policy",
+                    "value": "no-referrer"
+                },
+                {
+                    "key": "X-Frame-Options",
+                    "value": "DENY"
+                },
+                {
+                    "key": "Cache-Control",
+                    "value": "no-store"
+                }
+            ],
+            "source": "/(.*)"
+        }
+    ],
+    "installCommand": "npm install --ignore-scripts --no-audit --no-fund",
+    "outputDirectory": "public"
+}

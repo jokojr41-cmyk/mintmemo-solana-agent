@@ -36,7 +36,9 @@ never sent to the browser. Partial upstream failures degrade individual
 checks to `unknown` with the failure shown in the workflow trace — values
 are never fabricated. Public-demo guards are built in: live analyses are
 rate-limited per IP (10/min), cached for 60s per mint, and capped at 4
-concurrent, so demo traffic cannot burn the API quota. Fixture data only
+concurrent per warm server/function instance, so repeat demo traffic is
+blunted without pretending the in-memory guards are a global distributed
+quota system. Fixture data only
 ever describes the synthetic fixture mint — it is never attached to a
 user-supplied mint.
 
@@ -112,16 +114,51 @@ degrades to unknown after one bounded attempt instead of retrying.
 ## Deployment (public demo)
 
 The API key must stay server-side: the browser only calls this app's
-`/api/analyze`, and the Node server calls CoinGecko with the secret header.
-Never use a `NEXT_PUBLIC_`/`VITE_`-style public variable and never ship the
-key in static hosting.
+`/api/analyze`, and the server/function calls CoinGecko with the secret
+header. Never use a `NEXT_PUBLIC_`/`VITE_`-style public variable and never
+ship the key in static hosting.
 
-Recommended free route with no code adaptation: **Render free Node web
-service** using the included `render.yaml` (`COINGECKO_API_KEY` declared
-`sync:false`, entered only in Render's dashboard). Free services can
-cold-start after idle, so wake the demo before judging/recording; fixture
-mode remains available and labelled. Cloudflare Workers secrets are also
-sound but would require porting the Node server and in-memory guards.
+### Primary route: Vercel Hobby (free, no credit card)
+
+The repository is Vercel-ready with no framework and no dependencies:
+
+- `public/index.html` is the static output served at `/`.
+- `api/health.js` and `api/analyze.js` are Node.js Vercel Functions.
+- Both functions share `src/handler.js` with the local Node server.
+- `vercel.json` runs `npm test` as the build gate, serves `public/` as the
+  output directory, applies CSP/security headers, caps the analyze
+  function at 30 seconds, and includes `fixtures/demo.json` for labelled
+  fixture mode.
+- `.vercelignore` excludes `.env`, `.git`, `node_modules`, and `.vercel`.
+
+Deploy from the Vercel dashboard:
+
+1. Sign in to Vercel with GitHub and choose **Add New → Project**.
+2. Import `jokojr41-cmyk/mintmemo-solana-agent` on the **Hobby** plan.
+   Do not add a credit card or choose a paid plan.
+3. Keep Framework Preset as **Other**. The committed `vercel.json` supplies
+   the install/build commands and `public` output directory.
+4. Before deploying, add these Environment Variables for **Production**
+   (and Preview only if a preview demo is wanted):
+   - `COINGECKO_API_KEY` — paste the key only into Vercel's dashboard.
+   - `COINGECKO_PLAN` — `pro`
+   - `SOLANA_RPC_URL` — optional; defaults to
+     `https://api.mainnet-beta.solana.com`.
+5. Click **Deploy**. After deployment, verify `/`, `/api/health`, and one
+   live `/api/analyze` request. Health must show
+   `liveModeConfigured: true` without exposing the key.
+
+If environment variables are added or changed after a deployment, redeploy
+so the functions pick them up. Rate-limit/cache/concurrency state is
+in-memory per warm function instance, so those guards are best-effort quota
+protection rather than a global limit across instances or regions.
+
+### Optional legacy route: Render
+
+`render.yaml` remains only as an optional Node-service configuration. It is
+not the primary route because Render asked this account for a credit card,
+which conflicts with the project's free-only constraint. Do not use Render
+unless that requirement disappears and the user explicitly approves it.
 
 ## Screenshots
 

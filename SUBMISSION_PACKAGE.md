@@ -63,12 +63,12 @@ MintMemo verifies critical claims directly against Solana mainnet JSON-RPC: getA
 ### URLs (replace placeholders before submitting)
 
 ```text
-Live demo: <DEMO_URL_PLACEHOLDER>
-GitHub repo: <GITHUB_REPO_URL_PLACEHOLDER>
+Live demo: <VERCEL_DEMO_URL_PLACEHOLDER>
+GitHub repo: https://github.com/jokojr41-cmyk/mintmemo-solana-agent
 Demo video (YouTube/Loom, max 3 minutes): <VIDEO_URL_PLACEHOLDER>
 ```
 
-Suggested repo name: `mintmemo-solana-agent` under https://github.com/jokojr41-cmyk
+Public repo already created: https://github.com/jokojr41-cmyk/mintmemo-solana-agent
 
 ### README highlights to keep visible
 
@@ -118,9 +118,9 @@ notifications, never open `.env`, host dashboard secrets, email, or chat.
 
 1. Confirm public GitHub repo opens in a private/incognito window, README
    renders, screenshots display, and `.env` is absent.
-2. Confirm public demo opens in incognito, `/api/health` shows live mode
-   configured, and a live BONK/JUP analysis completes. Wake a free Render
-   service a few minutes before submitting/recording because it can cold-start.
+2. Confirm the Vercel Hobby demo opens in incognito, `/api/health` shows
+   `liveModeConfigured: true`, and a live BONK/JUP analysis completes.
+   Open the demo once before recording/submitting so the function is warm.
 3. Confirm video is public/unlisted-with-link, ≤3 minutes, audible, and shows
    live mode (not fixture) for the main demo.
 4. Open the Long Tail **AI Agents** listing on Superteam Earn while logged in
@@ -139,8 +139,13 @@ notifications, never open `.env`, host dashboard secrets, email, or chat.
 
 ## Remaining approvals/actions before this package is submittable
 
-- Approve publishing the public GitHub repo.
-- Approve deploying the public demo and entering the API key as a host secret
-  (user/host dashboard action; never through chat).
+- Public GitHub repo is published; push the Vercel-ready commit before
+  importing/deploying it.
+- Deploy on Vercel Hobby (free, no credit card): import the GitHub repo,
+  keep Framework Preset **Other**, add `COINGECKO_API_KEY` and
+  `COINGECKO_PLAN=pro` in Vercel Environment Variables, then deploy.
+  `SOLANA_RPC_URL` is optional. Never enter the key through chat.
+- Do not use Render for this entry: it asked for a credit card, which
+  conflicts with the free-only rule. `render.yaml` is optional legacy only.
 - Capture screenshots and record/upload the ≤3-minute video.
 - Final pre-submit report to user with working URLs and fresh live smoke test.
