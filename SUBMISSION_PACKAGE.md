@@ -141,15 +141,11 @@ secrets, email, or chat in any recording.
 10. Submit once before **2026-12-16 06:59 WIB**. Screenshot/save the
     confirmation and submission ID/link for the record.
 
-## Remaining approvals/actions before this package is submittable
+## Remaining action before submission
 
-- Public GitHub repo is published; push the Vercel-ready commit before
-  importing/deploying it.
-- Deploy on Vercel Hobby (free, no credit card): import the GitHub repo,
-  keep Framework Preset **Other**, add `COINGECKO_API_KEY` and
-  `COINGECKO_PLAN=pro` in Vercel Environment Variables, then deploy.
-  `SOLANA_RPC_URL` is optional. Never enter the key through chat.
-- Do not use Render for this entry: it asked for a credit card, which
-  conflicts with the free-only rule. `render.yaml` is optional legacy only.
-- Screenshots captured and local demo video rendered; user uploads the video to YouTube/Loom and pastes the URL over `<VIDEO_URL_PLACEHOLDER>`.
-- Final pre-submit report to user with working URLs and fresh live smoke test.
+- User uploads `assets/mintmemo-demo.mp4` to YouTube (public or unlisted) or
+  Loom and sends BOB the resulting URL.
+- BOB replaces `<VIDEO_URL_PLACEHOLDER>`, reopens demo/repo/video, runs a fresh
+  live smoke test, and sends the final field-by-field copy-paste package.
+- User submits personally before **2026-12-16 06:59 WIB** and saves the
+  confirmation/submission link.

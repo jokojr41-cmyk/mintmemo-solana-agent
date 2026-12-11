@@ -162,12 +162,12 @@ unless that requirement disappears and the user explicitly approves it.
 
 ## Screenshots
 
-Screenshot capture is pending: the build environment has no Chromium/Chrome/
-Firefox/Playwright/Selenium binary. Capture these live-mode shots into
-`docs/screenshots/` before submission (see `SUBMISSION_PACKAGE.md` for the
-full shot list): memo top + coverage, risk-check table, evidence ledger,
-agent trace + next investigations. Verify no API key, `.env`, email or chat
-is visible in any image.
+Live-mode BONK screenshots (1440×900, coverage 16/17) are in
+[`assets/screenshots/`](assets/screenshots/): landing, ranked top findings,
+all 17 risk checks with top holders, and the evidence ledger/workflow trace.
+No API key, `.env`, email, or chat is visible in any image.
+
+Live demo: https://mintmemo-solana-agent.vercel.app
 
 ## Demo script (≤3 minutes)
 
