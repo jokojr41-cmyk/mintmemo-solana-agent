@@ -82,21 +82,22 @@ Public repo already created: https://github.com/jokojr41-cmyk/mintmemo-solana-ag
 - Honest limitations: beta holder data, largest-account RPC rate limit,
   quote-side pool exclusion, clean memo ≠ safe.
 
-## Screenshot shot list (capture live mode, no key visible)
+## Screenshots (captured live, ready to upload)
 
-Save under `docs/screenshots/` and reference from README:
+Captured 2026-12-11 from the live deployment in live mode (BONK, posture
+caution, coverage 16/17), 1440×900 PNG, no address bar/API key/.env visible:
 
-1. `01-live-memo-top.png` — BONK or JUP live memo top: token, posture,
-   counts, coverage meter, top findings.
-2. `02-risk-checks.png` — risk-check table with severity, basis text and
-   evidence IDs.
-3. `03-evidence-ledger.png` — facts / inferences / unknowns ledger.
-4. `04-agent-trace.png` — workflow trace + next investigations; include the
-   honest largest-account RPC 429 degradation if visible.
+1. `assets/screenshots/01-landing-live-mode.png` — landing, BONK mint pasted,
+   Live (CoinGecko + Solana RPC) mode selected.
+2. `assets/screenshots/02-live-bonk-top-findings.png` — live BONK posture,
+   counts, coverage meter, ranked top findings, next investigations.
+3. `assets/screenshots/03-risk-checks-top-holders.png` — all 17 risk checks
+   with severity, basis text, evidence IDs, top-holder list check.
+4. `assets/screenshots/04-evidence-ledger-trace.png` — facts / inferences /
+   unknowns evidence ledger and agent workflow trace.
 
-Before using any screenshot: confirm mode says **live**, no browser address
-bar/API key/.env is visible, token/mint are public, and numbers match a fresh
-run closely enough that the image is not misleading.
+Upload these four files in the Superteam form if it accepts images, or attach
+them wherever the form asks for screenshots.
 
 ## Video script (≤3 minutes, YouTube or Loom; X not required)
 
@@ -111,8 +112,11 @@ run closely enough that the image is not misleading.
 5. 2:40–3:00 Close: read-only, no wallet/signing/advice; CoinGecko
    attribution; repo/demo links.
 
-Record at 1080p if possible, zoom browser to 110–125%, hide bookmarks and
-notifications, never open `.env`, host dashboard secrets, email, or chat.
+Local video ready to upload: `assets/mintmemo-demo.mp4` (1920×1080, about
+2 minutes, text-overlay narration, silent audio track). Upload it to YouTube
+(public or unlisted) or Loom, then replace `<VIDEO_URL_PLACEHOLDER>` above
+with the resulting URL before submitting. Never open `.env`, host dashboard
+secrets, email, or chat in any recording.
 
 ## Step-by-step submit checklist for Joko Jr
 
@@ -147,5 +151,5 @@ notifications, never open `.env`, host dashboard secrets, email, or chat.
   `SOLANA_RPC_URL` is optional. Never enter the key through chat.
 - Do not use Render for this entry: it asked for a credit card, which
   conflicts with the free-only rule. `render.yaml` is optional legacy only.
-- Capture screenshots and record/upload the ≤3-minute video.
+- Screenshots captured and local demo video rendered; user uploads the video to YouTube/Loom and pastes the URL over `<VIDEO_URL_PLACEHOLDER>`.
 - Final pre-submit report to user with working URLs and fresh live smoke test.
